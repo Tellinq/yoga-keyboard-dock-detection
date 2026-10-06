@@ -1,0 +1,24 @@
+[package]
+name = "yoga-keyboard-dock-detection"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+iio-hinge-rs = { path = "../iio-hinge-rs" }
+yoga-book-modes = { path = "../yoga-book-modes" }
+iio-rotation-rs = { path = "../iio-rotation-rs" }
+anyhow = "1.0.104"
+clap = { version = "4.6.7", features = ["derive"] }
+evdev = "0.13.2"
+fontdue = "0.9.4"
+smithay-client-toolkit = { version = "0.21.1", default-features = false, features = ["calloop"] }
+tiny-skia = "0.12.0"
+
+# Drawing happens in software, and unoptimized builds render far too slowly to type on (keys
+# would auto-repeat while a frame renders). Optimize dependencies fully and this crate lightly
+# in debug builds too.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
