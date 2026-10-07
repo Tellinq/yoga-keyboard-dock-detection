@@ -345,10 +345,12 @@ checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
 [[package]]
 name = "iio-hinge-rs"
 version = "0.1.0"
+source = "git+https://github.com/Tellinq/iio-hinge-rs#256163766a11714cfa4a10da46e28e1e4900af43"
 
 [[package]]
 name = "iio-rotation-rs"
 version = "0.1.0"
+source = "git+https://github.com/Tellinq/iio-rotation-rs#bdf3fae25e29c227b4d8c27cbad97940a68a77c4"
 
 [[package]]
 name = "is_terminal_polyfill"
@@ -831,6 +833,7 @@ checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
 [[package]]
 name = "yoga-book-modes"
 version = "0.1.0"
+source = "git+https://github.com/Tellinq/yoga-book-modes#59c84faa8b22f91a5f7ab416570168acedc23faa"
 dependencies = [
  "iio-hinge-rs",
  "iio-rotation-rs",
@@ -844,8 +847,6 @@ dependencies = [
  "clap",
  "evdev",
  "fontdue",
- "iio-hinge-rs",
- "iio-rotation-rs",
  "smithay-client-toolkit",
  "tiny-skia",
  "yoga-book-modes",
