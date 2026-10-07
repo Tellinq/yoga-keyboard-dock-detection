@@ -4,9 +4,9 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-iio-hinge-rs = { path = "../iio-hinge-rs" }
-yoga-book-modes = { path = "../yoga-book-modes" }
-iio-rotation-rs = { path = "../iio-rotation-rs" }
+iio-hinge-rs = { git = "https://github.com/Tellinq/iio-hinge-rs" }
+yoga-book-modes = { git = "https://github.com/Tellinq/yoga-book-modes" }
+iio-rotation-rs = { git = "https://github.com/Tellinq/iio-rotation-rs" }
 anyhow = "1.0.104"
 clap = { version = "4.6.7", features = ["derive"] }
 evdev = "0.13.2"
