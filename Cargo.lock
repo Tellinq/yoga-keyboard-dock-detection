@@ -833,7 +833,7 @@ checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
 [[package]]
 name = "yoga-book-modes"
 version = "0.1.0"
-source = "git+https://github.com/Tellinq/yoga-book-modes#59c84faa8b22f91a5f7ab416570168acedc23faa"
+source = "git+https://github.com/Tellinq/yoga-book-modes#d8bb4cde42bfd32d9275af97778b975b8e67c4c8"
 dependencies = [
  "iio-hinge-rs",
  "iio-rotation-rs",
