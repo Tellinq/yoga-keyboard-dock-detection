@@ -1,6 +1,5 @@
 mod alert;
 mod app;
-mod dock;
 mod ipc;
 mod keyboard;
 mod layout;
@@ -25,7 +24,9 @@ use smithay_client_toolkit::reexports::{
     client::{Connection, globals::registry_queue_init},
 };
 
-use crate::{app::App, dock::DockSensor};
+use yoga_book_modes::dock::DockSensor;
+
+use crate::app::App;
 
 /// Blacks out the Yoga Book 9's lower display under its docked keyboard on niri.
 ///

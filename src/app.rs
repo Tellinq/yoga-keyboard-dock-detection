@@ -51,6 +51,8 @@ use smithay_client_toolkit::{
     shm::{Shm, slot::SlotPool},
 };
 
+use yoga_book_modes::dock::{DockPosition, DockSensor};
+
 use self::{
     cover::{Cover, CoverMode},
     lid_alert::AlertSurface,
@@ -59,7 +61,6 @@ use self::{
 };
 use crate::{
     Options, TrackpadLayout,
-    dock::{DockPosition, DockSensor},
     ipc::{self, Action, KeyboardMode, Request},
     keyboard::VirtualKeyboard,
     panel::{PanelGeometry, PanelKind},

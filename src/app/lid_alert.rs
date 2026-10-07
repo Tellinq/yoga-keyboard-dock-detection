@@ -19,7 +19,9 @@ use smithay_client_toolkit::{
 };
 
 use super::{App, canvas::Canvas};
-use crate::{alert, dock::DockPosition, keyboard::KeyStyle, panel};
+use yoga_book_modes::dock::DockPosition;
+
+use crate::{alert, keyboard::KeyStyle, panel};
 
 /// The lid alert on one of the other displays.
 pub(super) struct AlertSurface {

@@ -9,9 +9,10 @@ use smithay_client_toolkit::{
     },
 };
 
+use yoga_book_modes::dock::DockPosition;
+
 use super::{App, canvas::Canvas, logical_size, trackpad_geometry};
 use crate::{
-    dock::DockPosition,
     ipc::KeyboardMode,
     keyboard::{self, KeyStyle, Variant},
     layout::{PadLayout, Rect},
