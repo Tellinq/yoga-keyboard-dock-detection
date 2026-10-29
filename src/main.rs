@@ -7,6 +7,7 @@ mod mt;
 mod panel;
 mod posture;
 mod render;
+mod sensors;
 mod touchscreen;
 mod trackpad;
 
@@ -16,7 +17,7 @@ use anyhow::{Context, anyhow, bail};
 use clap::{Parser, Subcommand, ValueEnum};
 use smithay_client_toolkit::reexports::{
     calloop::{
-        EventLoop, Interest, Mode, PostAction,
+        EventLoop, Interest, Mode, PostAction, channel,
         generic::Generic,
         timer::{TimeoutAction, Timer},
     },
@@ -56,6 +57,10 @@ pub struct Options {
     /// How often to check the dock position, in milliseconds.
     #[arg(long, default_value_t = 250)]
     poll_ms: u64,
+
+    /// How often to read the hinge and accelerometers for the posture, in milliseconds.
+    #[arg(long, default_value_t = 500)]
+    posture_poll_ms: u64,
 
     /// Don't turn the uncovered area into a trackpad when the keyboard is on the top half.
     #[arg(long)]
@@ -218,6 +223,9 @@ fn main() -> anyhow::Result<ExitCode> {
     let qh = queue.handle();
     let mut event_loop = EventLoop::<App>::try_new()?;
     let poll_interval = Duration::from_millis(opts.poll_ms.max(10));
+    // Readings queue up in the channel until the event loop runs.
+    let (sensor_events, sensor_channel) = channel::channel();
+    sensors::spawn(&opts, sensor_events).context("failed to start sensor threads")?;
     let mut app = App::new(&globals, &qh, event_loop.handle(), opts)?;
     // Receive the outputs and their names before the first dock check looks for one.
     queue.roundtrip(&mut app)?;
@@ -228,10 +236,18 @@ fn main() -> anyhow::Result<ExitCode> {
     event_loop
         .handle()
         .insert_source(Timer::immediate(), move |_, _, app| {
-            app.poll_dock();
+            app.tick();
             TimeoutAction::ToDuration(poll_interval)
         })
-        .map_err(|err| anyhow!("failed to add poll timer: {}", err.error))?;
+        .map_err(|err| anyhow!("failed to add housekeeping timer: {}", err.error))?;
+    event_loop
+        .handle()
+        .insert_source(sensor_channel, |event, _, app| {
+            if let channel::Event::Msg(event) = event {
+                app.on_sensor(event);
+            }
+        })
+        .map_err(|err| anyhow!("failed to add sensor channel: {}", err.error))?;
     event_loop
         .handle()
         .insert_source(

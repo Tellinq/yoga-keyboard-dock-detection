@@ -27,7 +27,11 @@ mod lid_alert;
 mod panels;
 mod touch;
 
-use std::{collections::HashMap, process::Command, time::Instant};
+use std::{
+    collections::HashMap,
+    process::Command,
+    time::{Duration, Instant},
+};
 
 use smithay_client_toolkit::{
     background_effect::BackgroundEffectState,
@@ -51,7 +55,7 @@ use smithay_client_toolkit::{
     shm::{Shm, slot::SlotPool},
 };
 
-use yoga_book_modes::dock::{DockPosition, DockSensor};
+use yoga_book_modes::dock::DockPosition;
 
 use self::{
     cover::{Cover, CoverMode},
@@ -64,14 +68,17 @@ use crate::{
     ipc::{self, Action, KeyboardMode, Request},
     keyboard::VirtualKeyboard,
     panel::{PanelGeometry, PanelKind},
-    posture::Posture,
     render::Fonts,
+    sensors::SensorEvent,
     touchscreen::Passthrough,
     trackpad::{Geometry, Trackpad},
 };
 
 /// Fallback pixel density (logical px per mm, ~96 dpi) if the output has no physical size.
 const DEFAULT_PX_PER_MM: f64 = 3.78;
+/// If the posture thread hasn't reported for this long, its sensors are stuck (as can happen
+/// after a resume) and the last posture is no longer trusted.
+const POSTURE_STALE_AFTER: Duration = Duration::from_secs(5);
 
 pub struct App {
     registry_state: RegistryState,
@@ -86,11 +93,11 @@ pub struct App {
     qh: QueueHandle<App>,
 
     opts: Options,
-    sensor: DockSensor,
     position: Option<DockPosition>,
-    posture: Posture,
     /// Yoga posture from the sensors, e.g. `Laptop:Clamshell`; `None` if unavailable.
     mode: Option<String>,
+    /// When the posture thread last reported.
+    posture_seen: Option<Instant>,
     alert_active: bool,
     alerts: Vec<AlertSurface>,
     alert_sounded: Option<Instant>,
@@ -150,13 +157,8 @@ impl App {
             pool,
             loop_handle,
             qh: qh.clone(),
-            sensor: DockSensor::new(opts.position_file.clone()),
-            posture: Posture::new(
-                opts.closing_lid_angle,
-                opts.hinge_file.clone(),
-                opts.mode_file.clone(),
-            ),
             mode: None,
+            posture_seen: None,
             alert_active: false,
             alerts: Vec::new(),
             alert_sounded: None,
@@ -185,38 +187,53 @@ impl App {
         })
     }
 
-    /// Reads the dock position and updates the surfaces if it changed.
-    pub fn poll_dock(&mut self) {
+    /// Periodic housekeeping on the main loop: retries grabbing the touchscreen, notices stuck
+    /// posture sensors, and repeats the lid alert's sound.
+    pub fn tick(&mut self) {
         if self
             .touchscreen_retry
             .is_some_and(|at| at <= Instant::now())
         {
             self.grab_touchscreen();
         }
-        let mode = self.posture.update().map(str::to_string);
-        let mode_changed = mode != self.mode;
-        if mode_changed {
-            eprintln!("posture: {}", mode.as_deref().unwrap_or("unknown"));
-            self.mode = mode;
-        }
-
-        let position = self.sensor.read().unwrap_or(DockPosition::Detached);
-        let position_changed = self.position != Some(position);
-        if position_changed {
-            eprintln!("keyboard: {}", position.as_str());
-            self.position = Some(position);
-            // The physical keyboard replaces a full-screen virtual one.
-            if position != DockPosition::Detached
-                && self.keyboard_mode.is_some_and(KeyboardMode::is_full)
-            {
-                self.keyboard_mode = None;
-            }
-            self.run_hook(position);
-        }
-
-        if position_changed || mode_changed {
+        let stale = self
+            .posture_seen
+            .is_some_and(|seen| seen.elapsed() > POSTURE_STALE_AFTER);
+        if stale && self.mode.is_some() {
+            eprintln!("posture sensors aren't responding; posture unknown until they do");
+            self.mode = None;
             self.refresh();
         }
+        self.update_alert();
+    }
+
+    /// Applies a reading from the sensor threads.
+    pub fn on_sensor(&mut self, event: SensorEvent) {
+        match event {
+            SensorEvent::Posture(mode) => {
+                self.posture_seen = Some(Instant::now());
+                if mode == self.mode {
+                    return;
+                }
+                eprintln!("posture: {}", mode.as_deref().unwrap_or("unknown"));
+                self.mode = mode;
+            }
+            SensorEvent::Position(position) => {
+                if self.position == Some(position) {
+                    return;
+                }
+                eprintln!("keyboard: {}", position.as_str());
+                self.position = Some(position);
+                // The physical keyboard replaces a full-screen virtual one.
+                if position != DockPosition::Detached
+                    && self.keyboard_mode.is_some_and(KeyboardMode::is_full)
+                {
+                    self.keyboard_mode = None;
+                }
+                self.run_hook(position);
+            }
+        }
+        self.refresh();
         self.update_alert();
     }
 
