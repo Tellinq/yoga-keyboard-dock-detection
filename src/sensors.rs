@@ -18,8 +18,9 @@ use yoga_book_modes::dock::{DockPosition, DockSensor};
 
 use crate::{Options, posture::Posture};
 
-/// After this many failed posture readings in a row, the sensors are looked up again: resuming
-/// can re-create the IIO devices under different numbers, leaving the old paths dead.
+/// After this many failed (or unplaceable) posture readings in a row, the sensors are looked up
+/// again: resuming can re-create the IIO devices under different numbers, leaving the old paths
+/// dead. Starting over also drops any stale orientation the readings carried.
 const REDETECT_AFTER_FAILURES: u32 = 10;
 
 pub enum SensorEvent {
@@ -61,7 +62,7 @@ pub fn spawn(opts: &Options, events: Sender<SensorEvent>) -> io::Result<()> {
             let mut failures = 0;
             loop {
                 let started = Instant::now();
-                let mode = posture.update().map(str::to_string);
+                let mode = posture.update();
                 if mode.is_some() {
                     failures = 0;
                 } else {

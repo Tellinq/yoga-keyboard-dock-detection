@@ -79,6 +79,9 @@ const DEFAULT_PX_PER_MM: f64 = 3.78;
 /// If the posture thread hasn't reported for this long, its sensors are stuck (as can happen
 /// after a resume) and the last posture is no longer trusted.
 const POSTURE_STALE_AFTER: Duration = Duration::from_secs(5);
+/// How long to wait before recreating surfaces the compositor closed (e.g. when the display
+/// briefly disconnects) while they're still wanted.
+pub(super) const SURFACE_RETRY: Duration = Duration::from_secs(1);
 
 pub struct App {
     registry_state: RegistryState,
@@ -125,6 +128,8 @@ pub struct App {
     touchscreen: Option<GrabbedTouchscreen>,
     passthrough: Option<Passthrough>,
     touchscreen_retry: Option<Instant>,
+    /// When to rebuild surfaces after the compositor closed some.
+    rebuild_at: Option<Instant>,
     touchscreen_warned: bool,
 
     trackpad: Option<Trackpad>,
@@ -179,6 +184,7 @@ impl App {
             touchscreen: None,
             passthrough: None,
             touchscreen_retry: None,
+            rebuild_at: None,
             touchscreen_warned: false,
             trackpad: None,
             trackpad_failed: false,
@@ -195,6 +201,10 @@ impl App {
             .is_some_and(|at| at <= Instant::now())
         {
             self.grab_touchscreen();
+        }
+        if self.rebuild_at.is_some_and(|at| at <= Instant::now()) {
+            self.rebuild_at = None;
+            self.refresh();
         }
         let stale = self
             .posture_seen
@@ -265,8 +275,9 @@ impl App {
         match request {
             Request::Status => {
                 return Ok(format!(
-                    "dock={} keyboard={} trackpad={}",
+                    "dock={} posture={} keyboard={} trackpad={}",
                     self.position.map_or("unknown", DockPosition::as_str),
+                    self.mode.as_deref().unwrap_or("unknown"),
                     self.keyboard_mode.map_or("hidden", KeyboardMode::as_str),
                     if self.trackpad_shown {
                         "shown"

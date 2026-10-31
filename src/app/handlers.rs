@@ -18,7 +18,9 @@ use smithay_client_toolkit::{
     shm::{Shm, ShmHandler},
 };
 
-use super::App;
+use std::time::Instant;
+
+use super::{App, SURFACE_RETRY};
 
 impl CompositorHandler for App {
     fn scale_factor_changed(
@@ -119,13 +121,17 @@ impl OutputHandler for App {
 impl LayerShellHandler for App {
     fn closed(&mut self, _: &Connection, _: &QueueHandle<Self>, layer: &LayerSurface) {
         // The compositor closes layer surfaces when their output goes away; new ones are
-        // created when the output comes back.
+        // created when the output comes back. It can also close one created while the output
+        // was still being set up, with no further output event to prompt a rebuild, so rebuild
+        // shortly anyway.
         if self.cover.as_ref().is_some_and(|c| &c.layer == layer) {
             self.remove_cover();
+            self.rebuild_at = Some(Instant::now() + SURFACE_RETRY);
         } else if let Some(index) = self.panels.iter().position(|p| &p.layer == layer) {
             let panel = self.panels.remove(index);
             self.placements.insert(panel.slot, panel.geometry);
             self.reset_touches();
+            self.rebuild_at = Some(Instant::now() + SURFACE_RETRY);
         } else {
             self.alerts.retain(|alert| &alert.layer != layer);
         }
