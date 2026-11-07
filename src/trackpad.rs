@@ -2,7 +2,8 @@
 //!
 //! libinput treats it like a laptop touchpad, so pointer motion, tap-to-click, two-finger
 //! scrolling (smooth and kinetic, unlike emulated mouse wheels) and niri's touchpad gestures all
-//! behave as they would on real hardware, configured through niri's `touchpad {}` section.
+//! behave as they would on real hardware, configured through niri's `touchpad {}` section or
+//! Plasma's touchpad settings.
 //! Optional on-screen left/right buttons are reported as the touchpad's physical buttons.
 //!
 //! The device spans the whole lower display, so the docked and floating trackpads share it.

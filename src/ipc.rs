@@ -1,5 +1,6 @@
-//! Control socket, so niri binds (or anything else) can show and hide the on-screen trackpad
-//! and keyboard: `yoga-keyboard-dock-detection msg keyboard toggle normal`.
+//! Control socket, so niri binds, the Plasma KWin script (plasma/kwin-script) or anything else
+//! can show and hide the on-screen trackpad and keyboard:
+//! `yoga-keyboard-dock-detection msg keyboard toggle normal`.
 //!
 //! The protocol is one line per connection: the command words, answered by one line that's
 //! either `ok ...` or `error: ...`.

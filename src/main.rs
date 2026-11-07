@@ -29,10 +29,11 @@ use yoga_book_modes::dock::DockSensor;
 
 use crate::app::App;
 
-/// Blacks out the Yoga Book 9's lower display under its docked keyboard on niri.
+/// Blacks out the Yoga Book 9's lower display under its docked keyboard on niri or KDE Plasma
+/// (see plasma/install.sh).
 ///
-/// Keyboard on the bottom half: a black strip reserves that half, so niri fits windows into
-/// the rest. Keyboard on the top half: the whole display is covered and the area below the
+/// Keyboard on the bottom half: a black strip reserves that half, so the compositor fits windows
+/// into the rest. Keyboard on the top half: the whole display is covered and the area below the
 /// keyboard becomes a virtual trackpad. Keyboard detached: nothing is shown, unless an
 /// on-screen trackpad or keyboard is requested with `msg`.
 #[derive(Parser, Debug)]

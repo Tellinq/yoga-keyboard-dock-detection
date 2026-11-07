@@ -129,7 +129,7 @@ impl App {
             &self.qh,
             surface,
             Layer::Overlay,
-            Some("keyboard-dock-panel"),
+            Some(self.namespace("keyboard-dock-panel")),
             Some(&output),
         );
         layer.set_keyboard_interactivity(KeyboardInteractivity::None);

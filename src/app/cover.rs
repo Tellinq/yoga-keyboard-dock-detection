@@ -146,7 +146,7 @@ impl App {
             &self.qh,
             surface,
             Layer::Overlay,
-            Some("keyboard-dock-cover"),
+            Some(self.namespace("keyboard-dock-cover")),
             Some(&output),
         );
         layer.set_keyboard_interactivity(KeyboardInteractivity::None);

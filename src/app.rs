@@ -96,6 +96,8 @@ pub struct App {
     qh: QueueHandle<App>,
 
     opts: Options,
+    /// Running under KWin, which needs other layer namespaces; see [`App::namespace`].
+    kwin: bool,
     position: Option<DockPosition>,
     /// Yoga posture from the sensors, e.g. `Laptop:Clamshell`; `None` if unavailable.
     mode: Option<String>,
@@ -162,6 +164,11 @@ impl App {
             pool,
             loop_handle,
             qh: qh.clone(),
+            // kde_output_device_registry_v2 is KWin's own.
+            kwin: globals.contents().with_list(|list| {
+                list.iter()
+                    .any(|global| global.interface == "kde_output_device_registry_v2")
+            }),
             mode: None,
             posture_seen: None,
             alert_active: false,
@@ -253,6 +260,14 @@ impl App {
         self.mode
             .as_deref()
             .is_none_or(|mode| self.opts.cover_modes.iter().any(|m| m == mode))
+    }
+
+    /// Layer namespace for a visible surface. KWin gives layer surfaces a window type from
+    /// their namespace, and unknown ones become normal windows that effects like Overview sweep
+    /// away; "dock" (what Plasma's panels use) keeps them in place. niri's layer rules match the
+    /// descriptive names.
+    fn namespace(&self, name: &'static str) -> &'static str {
+        if self.kwin { "dock" } else { name }
     }
 
     /// A background-effect object for blurring behind `surface`, if the compositor can.

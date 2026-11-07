@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Description": "Shortcuts for yoga-keyboard-dock-detection's on-screen trackpad and keyboard",
+        "EnabledByDefault": true,
+        "Icon": "input-touchpad",
+        "Id": "yoga-keyboard-dock",
+        "License": "MIT",
+        "Name": "Yoga Book keyboard dock",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "declarativescript"
+}

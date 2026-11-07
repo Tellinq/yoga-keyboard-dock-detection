@@ -14,7 +14,8 @@ use evdev::{
 
 use crate::mt::{MtState, mt_axes};
 
-/// Name of the virtual touchscreen; niri's config maps it to the lower display.
+/// Name of the virtual touchscreen; niri's config maps it to the lower display, and so does
+/// kcminputrc on Plasma (plasma/install.sh).
 pub const PASSTHROUGH_NAME: &str = "Yoga Book 9 touchscreen passthrough";
 
 #[derive(Debug, Clone, Copy)]

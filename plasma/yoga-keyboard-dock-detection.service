@@ -1,0 +1,15 @@
+[Unit]
+Description=Yoga Book 9 keyboard dock covers, on-screen trackpad and keyboard
+# Plasma only; niri starts it with spawn-at-startup.
+PartOf=graphical-session.target
+After=plasma-core.target
+
+[Service]
+ExecStart=%h/.config/niri/scripts/keyboard-dock-detection
+# Same journal tag as under niri: journalctl --user -t keyboard-dock
+SyslogIdentifier=keyboard-dock
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=plasma-workspace.target

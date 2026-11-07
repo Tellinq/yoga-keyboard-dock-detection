@@ -1,0 +1,8 @@
+[Unit]
+Description=Send "%I" to yoga-keyboard-dock-detection
+# Started by the KWin script (plasma/kwin-script), which can't run programs itself.
+CollectMode=inactive-or-failed
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/niri/scripts/keyboard-dock-detection msg %I
