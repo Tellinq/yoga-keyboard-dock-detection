@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Tellinq"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Shows where the Yoga Book keyboard is docked and opens the on-screen trackpad and keyboard",
+        "EnabledByDefault": true,
+        "Icon": "input-keyboard-virtual",
+        "Id": "dev.tellinq.yogakeyboarddock",
+        "License": "MIT",
+        "Name": "Keyboard Dock",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "Hardware"
+}

@@ -55,7 +55,8 @@ pub struct Options {
     #[arg(long, default_value_t = 0.6)]
     top_fraction: f64,
 
-    /// How often to check the dock position, in milliseconds.
+    /// How often to check the dock position, in milliseconds, besides when the driver signals a
+    /// change.
     #[arg(long, default_value_t = 250)]
     poll_ms: u64,
 

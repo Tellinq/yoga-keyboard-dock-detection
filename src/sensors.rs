@@ -40,14 +40,13 @@ pub fn spawn(opts: &Options, events: Sender<SensorEvent>) -> io::Result<()> {
             let mut sensor = DockSensor::new(position_file);
             let mut last = None;
             loop {
-                let position = sensor.read().unwrap_or(DockPosition::Detached);
+                let position = sensor.wait(dock_interval).unwrap_or(DockPosition::Detached);
                 if last != Some(position) {
                     last = Some(position);
                     if dock_events.send(SensorEvent::Position(position)).is_err() {
                         return;
                     }
                 }
-                thread::sleep(dock_interval);
             }
         })?;
 

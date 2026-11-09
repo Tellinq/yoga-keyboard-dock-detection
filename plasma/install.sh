@@ -2,6 +2,7 @@
 # Sets up yoga-keyboard-dock-detection for KDE Plasma:
 # - a systemd user service that starts it with Plasma (niri keeps using spawn-at-startup),
 # - the KWin script with its shortcuts and touchscreen gestures,
+# - the system tray widget,
 # - KWin input settings for its virtual devices: the passthrough touchscreen is mapped to the
 #   lower display (like `touch "..." { map-to-output }` in niri), and the virtual touchpad gets
 #   the settings of niri's `touchpad {}` section.
@@ -78,6 +79,9 @@ systemctl --user enable yoga-keyboard-dock-detection.service
 kpackagetool6 --type KWin/Script --upgrade "$here/kwin-script" &>/dev/null ||
     kpackagetool6 --type KWin/Script --install "$here/kwin-script"
 kwriteconfig6 --file kwinrc --group Plugins --key yoga-keyboard-dockEnabled true
+
+kpackagetool6 --type Plasma/Applet --upgrade "$here/applet" &>/dev/null ||
+    kpackagetool6 --type Plasma/Applet --install "$here/applet"
 
 if [[ ${XDG_CURRENT_DESKTOP:-} == *KDE* ]]; then
     qdbus6 org.kde.KWin /KWin reconfigure
